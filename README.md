@@ -64,7 +64,7 @@
 See [action.yml](action.yml) and the underlying script [`ComSARIF`](https://github.com/typisttech/comsarif/#options).
 
 ```yaml
-  - uses: typisttech/composer-audit-to-sarif-action@v0
+  - uses: typisttech/composer-audit-to-sarif-action@ea2d9b661995ad0aea09e80d61d1dc610a83c0d1 # v0.1.5
     with:
       # Path to audit JSON file
       #
@@ -142,7 +142,7 @@ jobs:
   composer-audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -150,22 +150,23 @@ jobs:
             composer.lock
           sparse-checkout-cone-mode: false
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: latest
           coverage: none
+          tools: composer:v2
 
       - run: composer audit --locked --format json > audit.json
         continue-on-error: true
         # env:
         #  COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }} # if applicable
 
-      - uses: typisttech/composer-audit-to-sarif-action@v0
+      - uses: typisttech/composer-audit-to-sarif-action@ea2d9b661995ad0aea09e80d61d1dc610a83c0d1 # v0.1.5
         id: comsarif
         with:
           audit: audit.json
 
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
           sarif_file: ${{ steps.comsarif.outputs.sarif }}
 ```
@@ -177,18 +178,19 @@ jobs:
 
 
 ```diff
-        - uses: shivammathur/setup-php@v2
+        - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
           with:
-+           php-version: '8.5'
 -           php-version: latest
++           php-version: '8.6'
             coverage: none
+            tools: composer:v2
 
 +       - run: composer install
 +         # env:
 +         #  COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }} # if applicable
 +
-+       - run: composer audit --format json > audit.json
 -       - run: composer audit --locked --format json > audit.json
++       - run: composer audit --format json > audit.json
           continue-on-error: true
           # env:
           #  COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }} # if applicable
